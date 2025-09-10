@@ -1,0 +1,25 @@
+---
+- name: Install and start Nginx on target hosts
+  hosts: webservers
+  become: yes  # Elevate privileges to root
+  vars:
+    nginx_port: 80
+
+  tasks:
+    - name: Ensure Nginx is installed
+      ansible.builtin.yum:
+        name: nginx
+        state: present
+
+    - name: Ensure Nginx service is running and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Open HTTP port in firewall
+      ansible.builtin.firewalld:
+        port: "{{ nginx_port }}/tcp"
+        permanent: yes
+        state: enabled
+        immediate: yes
